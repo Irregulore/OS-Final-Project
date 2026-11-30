@@ -51,8 +51,10 @@ int fifo(int pages[], int pageCount, int frameCount) {
 
 	// variable declarations
     int frames[100];        // array to hold the frames
+    int table[100][100];    // frame contents after each page request
 	int nextToReplace = 0;  // index of the next frame to replace
 	int pageFaults = 0;     // # of page faults
+    bool fault[100];        // whether each page request caused a page fault
 
 
     // Initialize all memory frames as empty
@@ -75,6 +77,7 @@ int fifo(int pages[], int pageCount, int frameCount) {
                 break;
             }
         }
+
         // If the page is not found, replace the next frame
         if (pageFound == false) {
 
@@ -94,25 +97,24 @@ int fifo(int pages[], int pageCount, int frameCount) {
         }
 
 
-        // display current frame
-        cout << "\nPage " << pages[i] << ": ";
+        // Record whether this request caused a page fault
+        fault[i] = !pageFound;
 
-        // display all frames
+
+
+        // Record whether this request caused a page fault
+        fault[i] = !pageFound;
+
+        // Save the contents of every frame after this page request
         for (int j = 0; j < frameCount; j++) {
-
-            // empty frames
-            if (frames[j] == -1) {
-                cout << "- ";
-            }
-            // filled frames
-            else {
-                cout << frames[j] << " ";
-            }
-
+            table[j][i] = frames[j];
         }
     }
 
-	return pageFaults;
+    // Display the results using the same table function as Optimal
+    printTable(pages, pageCount, frameCount, table, fault);
+
+    return pageFaults;
 
 }
 
