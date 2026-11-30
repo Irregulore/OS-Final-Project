@@ -74,6 +74,107 @@ int fifo(int pages[], int pageCount, int frameCount) {
 
 }
 
+// OPT implementation
+int optimal(int pages[], int pageCount, int frameCount) {
+
+    // variable declarations
+    int frames[100];        // array to hold the frames
+    int pageFaults = 0;     // # of page faults
+
+
+    // Initialize all memory frames as empty
+    for (int i = 0; i < frameCount; i++) {
+        frames[i] = -1;
+    }
+
+    // go through each page request
+    for (int i = 0; i < pageCount; i++) {
+
+        // assume the page is not found in the frames
+        bool pageFound = false;
+
+        // check every frame for the page
+        for (int j = 0; j < frameCount; j++) {
+
+            // checks if the page is already in the frame
+            if (frames[j] == pages[i]) {
+                pageFound = true;
+                break;
+            }
+        }
+
+        // If the page is not found, pick a frame to replace
+        if (pageFound == false) {
+
+            // increase the page fault count
+            pageFaults++;
+
+            // index of the frame that will get the new page
+            int replaceIndex = -1;
+
+            // first, look for an empty frame
+            for (int j = 0; j < frameCount; j++) {
+                if (frames[j] == -1) {
+                    replaceIndex = j;
+                    break;
+                }
+            }
+
+            // no empty frame, so find the page used farthest in the future
+            if (replaceIndex == -1) {
+
+                int farthest = -1;  // farthest next-use position found so far
+
+                // check each page currently in memory
+                for (int j = 0; j < frameCount; j++) {
+
+                    // assume the page is never used again
+                    int nextUse = pageCount;
+
+                    // look ahead in the reference string for its next use
+                    for (int k = i + 1; k < pageCount; k++) {
+                        if (pages[k] == frames[j]) {
+                            nextUse = k;
+                            break;
+                        }
+                    }
+
+                    // keep the frame whose next use is farthest away
+                    // (ties go to the first frame found)
+                    if (nextUse > farthest) {
+                        farthest = nextUse;
+                        replaceIndex = j;
+                    }
+                }
+            }
+
+            // replace the chosen frame with the new page
+            frames[replaceIndex] = pages[i];
+        }
+
+
+        // display current frame
+        cout << "\nPage " << pages[i] << ": ";
+
+        // display all frames
+        for (int j = 0; j < frameCount; j++) {
+
+            // empty frames
+            if (frames[j] == -1) {
+                cout << "- ";
+            }
+            // filled frames
+            else {
+                cout << frames[j] << " ";
+            }
+
+        }
+    }
+
+    return pageFaults;
+
+}
+
 int main()
 {
     // Variable declarations
@@ -107,7 +208,7 @@ int main()
         fifo(pages, count, frameCount);
     }
     else if (algorithm == 'O') {
-        // Optimal algorithm will go here
+        optimal(pages, count, frameCount);
     }
 
     // finish program
